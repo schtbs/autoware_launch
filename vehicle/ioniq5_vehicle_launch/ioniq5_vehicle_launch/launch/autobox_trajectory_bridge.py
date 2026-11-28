@@ -137,6 +137,122 @@ def process(x, y, yaw_planner, v, a, ds, smoothing_length, max_deviation, v_min,
     return fields, {"deviation": deviation, "reverse": reverse}
 
 
+def smoothstep5(u):
+    u = np.clip(u, 0.0, 1.0)
+    return u * u * u * (10.0 + u * (-15.0 + 6.0 * u))
+
+
+def project_polyline(px, py, x, y):
+    """Segment index, segment parameter and distance of the point (x, y) projected onto the polyline."""
+    dx, dy = np.diff(px), np.diff(py)
+    l2 = dx * dx + dy * dy + 1e-12
+    u = np.clip(((x - px[:-1]) * dx + (y - py[:-1]) * dy) / l2, 0.0, 1.0)
+    d = np.hypot(x - (px[:-1] + u * dx), y - (py[:-1] + u * dy))
+    i = int(np.argmin(d))
+    return i, float(u[i]), float(d[i])
+
+
+# blend 4 s / >= 16 m: closed-loop sweep with the MABX tracking controller and the 6 DoF model (ad-hil tools/smooth):
+# 2 -> 3 -> 4 s halve the high-frequency steering again, longer blends add little; avoidance clearance unchanged
+STITCH_DEFAULTS = {"keep_time_s": 0.5, "keep_min_m": 2.0, "blend_time_s": 4.0, "blend_min_m": 16.0,
+                   "reset_offset_m": 1.5, "reset_heading_deg": 30.0, "reset_gap_s": 1.0}
+
+
+class Stitcher:
+    """Temporal consistency of the output path ("stitching").
+
+    Autoware replans every cycle and its path near the car moves by mm to dm from one plan to the next (path
+    optimizer, smoother end effects). The tracking controller on the MABX reacts to every such change at the car with
+    a step of the steering angle (lateral error gain, heading error, curvature feed-forward). Here the path of the
+    previous output is kept near the car (same geometry in the map frame) and a new path only enters ahead of it:
+      keep  = max(keep_min_m, |v| * keep_time_s) ahead of the ego projection: previous path (weight 1)
+      blend = max(blend_min_m, |v| * blend_time_s) after that: weight of the previous path 1 -> 0 (quintic)
+    The output is the new path plus d = w * D along its normal (D: lateral offset of the previous path); heading and
+    curvature of that offset curve are computed exactly, the speed profile (v, a) is the new one, t follows from s.
+    Reset to the new path: first path, gap > reset_gap_s, reverse driving, ego farther than reset_offset_m from the
+    previous path or heading difference > reset_heading_deg, no overlap near the car."""
+
+    def __init__(self, cfg=None, v_min=0.1):
+        self.c = dict(STITCH_DEFAULTS, **(cfg or {}))
+        self.v_min = v_min
+        self.prev, self.prev_t = None, None
+        self.last_reset = ""
+
+    def reset(self, f, t, why):
+        self.prev, self.prev_t, self.last_reset = f, t, why
+        return f
+
+    def step(self, f, ego):
+        """f: output fields of process(); ego = (x, y, yaw, v, t). Returns the stitched fields (last_reset = reason
+        when the new path was taken as it is, "" when stitched)."""
+        x, y, yaw, v, t = ego
+        c = self.c
+        n = len(f["s"])
+        if self.prev is None:
+            return self.reset(f, t, "first")
+        if t - self.prev_t > c["reset_gap_s"] or t < self.prev_t:
+            return self.reset(f, t, "gap")
+        if n < 5 or len(self.prev["s"]) < 5 or np.any(f["v"] < -1e-3) or np.any(self.prev["v"] < -1e-3):
+            return self.reset(f, t, "short/reverse")
+        P = self.prev
+        xn, yn, sn, kn = f["x"], f["y"], f["s"], f["kappa"]
+        psin = np.unwrap(np.arctan2(np.gradient(yn), np.gradient(xn)))
+        ip, up, dp = project_polyline(P["x"], P["y"], x, y)
+        inew, unew, _ = project_polyline(xn, yn, x, y)
+        psip = np.unwrap(P["yaw"])
+        if dp > c["reset_offset_m"]:
+            return self.reset(f, t, f"ego {dp:.2f} m off")
+        if abs(math.remainder(psip[ip] - yaw, TWO_PI)) > math.radians(c["reset_heading_deg"]):
+            return self.reset(f, t, "heading")
+        s_en = sn[inew] + unew * (sn[inew + 1] - sn[inew])
+        s_ep = P["s"][ip] + up * (P["s"][ip + 1] - P["s"][ip])
+        sig = sn - s_en
+        # D: offset of the previous path along the new normal (normal line intersected with the previous polyline,
+        # chord sag corrected with the previous curvature: second-order accurate, no noise in the curvature)
+        T = np.column_stack((np.cos(psin), np.sin(psin)))
+        N = np.column_stack((-np.sin(psin), np.cos(psin)))
+        Px, Py, Pk, Ps = P["x"], P["y"], P["kappa"], P["s"]
+        D = np.full(n, np.nan)
+        for i in range(n):
+            g = int(np.searchsorted(Ps, s_ep + sig[i]))
+            lo, hi = max(g - 20, 0), min(g + 20, len(Px))
+            if hi - lo < 2:
+                continue
+            fj = (Px[lo:hi] - xn[i]) * T[i, 0] + (Py[lo:hi] - yn[i]) * T[i, 1]
+            ch = np.nonzero((fj[:-1] <= 0.0) & (fj[1:] > 0.0))[0]
+            if ch.size == 0:
+                continue
+            j = lo + int(ch[np.argmin(np.abs(ch - (g - lo)))])
+            u = fj[j - lo] / (fj[j - lo] - fj[j - lo + 1])
+            ph = math.atan2(Py[j + 1] - Py[j], Px[j + 1] - Px[j])
+            sag = 0.5 * (Pk[j] + u * (Pk[j + 1] - Pk[j])) * u * (1.0 - u) * ((Px[j + 1] - Px[j]) ** 2 + (Py[j + 1] - Py[j]) ** 2)
+            qx = Px[j] + u * (Px[j + 1] - Px[j]) - math.sin(ph) * sag
+            qy = Py[j] + u * (Py[j + 1] - Py[j]) + math.cos(ph) * sag
+            D[i] = (qx - xn[i]) * N[i, 0] + (qy - yn[i]) * N[i, 1]
+        ok = np.isfinite(D)
+        keep = max(c["keep_min_m"], abs(v) * c["keep_time_s"])
+        blend = max(c["blend_min_m"], abs(v) * c["blend_time_s"])
+        w = 1.0 - smoothstep5((sig - keep) / blend)
+        covered = sig <= Ps[-1] - s_ep - 0.5            # beyond the end of the previous path (goal): offset held
+        if not np.any(ok) or not np.all(ok[(w > 1e-9) & (sig >= 0.0) & (sig <= keep + 1.0) & covered]):
+            return self.reset(f, t, "no overlap")
+        idx = np.arange(n)
+        d = w * np.interp(idx, idx[ok], D[ok])
+        d1 = np.gradient(d, sn, edge_order=2)
+        d2 = np.gradient(d1, sn, edge_order=2)
+        k1 = np.gradient(kn, sn, edge_order=2)
+        a1, b1 = 1.0 - kn * d, d1                                   # r'  = a1 T + b1 N
+        a2, b2 = -k1 * d - 2.0 * kn * d1, kn * (1.0 - kn * d) + d2  # r'' = a2 T + b2 N
+        speed = np.hypot(a1, b1)
+        out = dict(f)
+        so = np.concatenate(([0.0], np.cumsum(0.5 * (speed[1:] + speed[:-1]) * np.diff(sn))))
+        out.update(x=xn + d * N[:, 0], y=yn + d * N[:, 1], s=so,
+                   kappa=(a1 * b2 - b1 * a2) / np.maximum(speed ** 3, 1e-9),
+                   yaw=wrap_0_2pi(psin + np.arctan2(b1, a1)), t=kinematic_time(so, f["v"], self.v_min))
+        self.prev, self.prev_t, self.last_reset = out, t, ""
+        return out
+
+
 def selftest():
     rng = np.random.default_rng(0)
     cfg = {"ds": 0.2, "smoothing_length": 8.0, "max_deviation": 0.10, "v_min": 0.1, "max_length": 1e9}
@@ -220,6 +336,83 @@ def selftest():
     check("yaw just below 2pi", np.abs(f["yaw"] - (TWO_PI - 0.01)).max() < 1e-6 and invariants(f),
           f"yaw {f['yaw'][0]:.4f} rad")
 
+
+    # ---- stitching (temporal consistency near the car) ----
+    def path(xs, ys, v=5.0):
+        f, _ = run(xs, ys, v=v)
+        return f
+
+    xs = np.arange(-5.0, 60.0 + 1e-9, 0.5)
+    base = path(xs, np.zeros_like(xs))
+    st = Stitcher()
+    st.step(base, (0.0, 0.0, 0.0, 5.0, 0.0))
+    same = st.step(base, (0.5, 0.0, 0.0, 5.0, 0.1))
+    check("stitch: identical path unchanged", st.last_reset == "" and np.abs(same["y"]).max() < 1e-9
+          and np.abs(same["kappa"]).max() < 1e-9 and invariants(same), f"max |y| {np.abs(same['y']).max():.1e} m")
+
+    st = Stitcher()
+    st.step(base, (0.0, 0.0, 0.0, 5.0, 0.0))
+    jump = st.step(path(xs, np.full_like(xs, 0.2)), (0.0, 0.0, 0.0, 5.0, 0.1))
+    keep_m = max(st.c["keep_min_m"], 5.0 * st.c["keep_time_s"])
+    blend_m = max(st.c["blend_min_m"], 5.0 * st.c["blend_time_s"])
+    near = (jump["x"] > -3.0) & (jump["x"] < keep_m)
+    far = jump["x"] > keep_m + blend_m + 0.5
+    kmax = np.abs(jump["kappa"]).max()
+    hx, hy = np.diff(jump["x"]), np.diff(jump["y"])
+    dyaw = np.abs(np.angle(np.exp(1j * (jump["yaw"][1:] - np.arctan2(hy, hx))))).max()   # point heading vs chord: < kappa * ds
+    check("stitch: 0.2 m jump kept out near car", st.last_reset == "" and np.abs(jump["y"][near]).max() < 1e-6
+          and np.abs(jump["y"][far] - 0.2).max() < 1e-6 and kmax < 1.05 * 5.78 * 0.2 / blend_m ** 2 and dyaw < 0.6 * kmax * 0.2 + 1e-6
+          and invariants(jump),
+          f"near car {1e3 * np.abs(jump['y'][near]).max():.4f} mm, ahead {np.abs(jump['y'][far] - 0.2).max():.1e} m, "
+          f"max kappa {kmax:.5f} 1/m (bound {5.78 * 0.2 / blend_m ** 2:.5f}), yaw vs chord {dyaw:.1e} rad")
+
+    th = np.arange(-0.3, 2.0, 0.5 / 20.0)
+    c0 = path(20 * np.sin(th), 20 - 20 * np.cos(th))
+    st = Stitcher()
+    st.step(c0, (0.0, 0.0, 0.0, 5.0, 0.0))
+    c1 = st.step(path(20.05 * np.sin(th), 20 - 20.05 * np.cos(th) - 0.0), (0.0, 0.0, 0.0, 5.0, 0.1))
+    # near the car (ego at s = 6 m, keep 2.5 m): the previous output exactly (position and curvature)
+    near = (c1["s"] > 4.0) & (c1["s"] < 8.0)
+    i0, _, _ = project_polyline(c0["x"], c0["y"], 0.0, 0.0)
+    dist = np.array([project_polyline(c0["x"], c0["y"], px, py)[2] for px, py in zip(c1["x"][near], c1["y"][near])])
+    kprev = np.interp(c1["s"][near] - c1["s"][near][0], c0["s"] - c0["s"][0], c0["kappa"])
+    sp0 = c0["s"][np.argmin(np.hypot(c0["x"] - c1["x"][near][0], c0["y"] - c1["y"][near][0]))]
+    kprev = np.interp(sp0 + c1["s"][near] - c1["s"][near][0], c0["s"], c0["kappa"])
+    # (the distance to the previous polyline includes its chord sag, kappa * 0.2^2 / 8 = 0.25 mm)
+    check("stitch: circle R=20, 5 cm replanned", st.last_reset == "" and dist.max() < 3e-4
+          and np.abs(c1["kappa"][near] - kprev).max() < 2e-4 and invariants(c1),
+          f"distance to the previous output near the car {1e3 * dist.max():.4f} mm, "
+          f"curvature difference {np.abs(c1['kappa'][near] - kprev).max():.1e} 1/m")
+
+    st = Stitcher()
+    steps_raw, steps_out = [], []
+    prev_out, prev_raw = None, None
+    for k in range(40):
+        ex = 0.5 * k
+        off = rng.normal(0.0, 0.02)
+        raw = path(xs + ex, np.full_like(xs, off))
+        out = st.step(raw, (ex, 0.0, 0.0, 5.0, 0.1 * k))
+        if prev_out is not None:
+            steps_out.append(abs(np.interp(ex, out["x"], out["y"]) - np.interp(ex, prev_out["x"], prev_out["y"])))
+            steps_raw.append(abs(np.interp(ex, raw["x"], raw["y"]) - np.interp(ex, prev_raw["x"], prev_raw["y"])))
+        prev_out, prev_raw = out, raw
+    check("stitch: 2 cm replanning jitter", max(steps_out) < 2e-4 and max(abs(np.interp(0.5 * 39, out["x"], out["y"])), 0) < 0.05,
+          f"step at the car: raw max {1e3 * max(steps_raw):.1f} mm -> stitched max {1e3 * max(steps_out):.3f} mm")
+
+    st = Stitcher()
+    st.step(base, (0.0, 0.0, 0.0, 5.0, 0.0))
+    far_off = st.step(path(xs, np.full_like(xs, 2.0)), (0.0, 2.0, 0.0, 5.0, 0.1))
+    check("stitch: reset when the car is 2 m off", st.last_reset.startswith("ego") and np.allclose(far_off["y"], 2.0),
+          f"reason '{st.last_reset}'")
+    st.step(base, (0.0, 0.0, 0.0, 5.0, 0.2))
+    st.step(base, (0.0, 0.0, 0.0, 5.0, 2.0))
+    check("stitch: reset after a gap", st.last_reset == "gap", f"reason '{st.last_reset}'")
+
+    t0 = time.perf_counter()
+    for k in range(10):
+        st.step(path(xs, np.full_like(xs, 0.01 * k)), (0.0, 0.0, 0.0, 5.0, 2.0 + 0.1 * k))
+    print(f"[INFO] stitching {xs.size * 0.5 / 0.2:.0f} points: {1e3 * (time.perf_counter() - t0) / 10:.1f} ms per path (incl. process)")
+
     th = np.arange(0.0, 6.0, 0.2 / 50.0)
     t0 = time.perf_counter()
     run(50 * np.cos(th), 50 * np.sin(th), v=10.0)
@@ -237,6 +430,8 @@ def main():
     from rclpy.node import Node
     from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
     from autoware_planning_msgs.msg import Trajectory
+    from nav_msgs.msg import Odometry
+    from rclpy.qos import qos_profile_sensor_data
     from ioniq5_vehicle_launch.msg import ControllerTrajectory
 
     class TrajectoryBridge(Node):
@@ -254,12 +449,33 @@ def main():
             }
             if min(self.cfg.values()) <= 0.0:
                 raise ValueError(f"all parameters must be > 0: {self.cfg}")
+            # temporal consistency near the car (Stitcher); needs the ego pose
+            self.stitch = bool(p("stitch_enable", False).value)
+            stitch_cfg = {k: float(p("stitch_" + k, v).value) for k, v in STITCH_DEFAULTS.items()}
+            self.stitcher = Stitcher(stitch_cfg, self.cfg["v_min"])
+            self.ego = None
+            self.ego_time = None
+            self.max_odom_age = float(p("stitch_max_odom_age_s", 0.5).value)
+            if self.stitch:
+                self.create_subscription(Odometry, p("odometry_topic", "/localization/kinematic_state").value,
+                                         self.on_odom, qos_profile_sensor_data)
 
             qos = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST,
                              reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE)
             self.pub = self.create_publisher(ControllerTrajectory, out_topic, qos)
             self.create_subscription(Trajectory, in_topic, self.on_trajectory, qos)
-            self.get_logger().info(f"{in_topic} -> {out_topic}, {self.cfg}")
+            self.get_logger().info(f"{in_topic} -> {out_topic}, {self.cfg}, stitching "
+                                   f"{stitch_cfg if self.stitch else 'off'}")
+
+        def now(self):
+            return self.get_clock().now().nanoseconds * 1e-9
+
+        def on_odom(self, msg):
+            q = msg.pose.pose.orientation
+            self.ego = (msg.pose.pose.position.x, msg.pose.pose.position.y,
+                        math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z)),
+                        msg.twist.twist.linear.x)
+            self.ego_time = self.now()
 
         def on_trajectory(self, msg):
             t0 = time.perf_counter()
@@ -282,6 +498,14 @@ def main():
                 self.get_logger().warn("all trajectory points at one position, skipped", throttle_duration_sec=1.0)
                 return
             fields, info = result
+            if self.stitch:
+                if self.ego is not None and self.now() - self.ego_time <= self.max_odom_age:
+                    fields = self.stitcher.step(fields, (*self.ego, self.now()))
+                    if self.stitcher.last_reset not in ("", "first"):
+                        self.get_logger().info(f"stitching reset: {self.stitcher.last_reset}", throttle_duration_sec=1.0)
+                else:
+                    self.stitcher.reset(fields, self.now(), "no odometry")
+                    self.get_logger().warn("stitching: no recent odometry, path not stitched", throttle_duration_sec=2.0)
 
             out = ControllerTrajectory()
             out.header = msg.header
