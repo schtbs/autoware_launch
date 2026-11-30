@@ -196,21 +196,21 @@ class Stitcher:
             return self.reset(f, t, "short/reverse")
         P = self.prev
         xn, yn, sn, kn = f["x"], f["y"], f["s"], f["kappa"]
-        psin = np.unwrap(np.arctan2(np.gradient(yn), np.gradient(xn)))
+        psi_new = np.unwrap(np.arctan2(np.gradient(yn), np.gradient(xn)))
         ip, up, dp = project_polyline(P["x"], P["y"], x, y)
-        inew, unew, _ = project_polyline(xn, yn, x, y)
-        psip = np.unwrap(P["yaw"])
+        i_new, u_new, _ = project_polyline(xn, yn, x, y)
+        psi_prev = np.unwrap(P["yaw"])
         if dp > c["reset_offset_m"]:
             return self.reset(f, t, f"ego {dp:.2f} m off")
-        if abs(math.remainder(psip[ip] - yaw, TWO_PI)) > math.radians(c["reset_heading_deg"]):
+        if abs(math.remainder(psi_prev[ip] - yaw, TWO_PI)) > math.radians(c["reset_heading_deg"]):
             return self.reset(f, t, "heading")
-        s_en = sn[inew] + unew * (sn[inew + 1] - sn[inew])
+        s_en = sn[i_new] + u_new * (sn[i_new + 1] - sn[i_new])
         s_ep = P["s"][ip] + up * (P["s"][ip + 1] - P["s"][ip])
         sig = sn - s_en
         # D: offset of the previous path along the new normal (normal line intersected with the previous polyline,
         # chord sag corrected with the previous curvature: second-order accurate, no noise in the curvature)
-        T = np.column_stack((np.cos(psin), np.sin(psin)))
-        N = np.column_stack((-np.sin(psin), np.cos(psin)))
+        T = np.column_stack((np.cos(psi_new), np.sin(psi_new)))
+        N = np.column_stack((-np.sin(psi_new), np.cos(psi_new)))
         Px, Py, Pk, Ps = P["x"], P["y"], P["kappa"], P["s"]
         D = np.full(n, np.nan)
         for i in range(n):
@@ -248,7 +248,7 @@ class Stitcher:
         so = np.concatenate(([0.0], np.cumsum(0.5 * (speed[1:] + speed[:-1]) * np.diff(sn))))
         out.update(x=xn + d * N[:, 0], y=yn + d * N[:, 1], s=so,
                    kappa=(a1 * b2 - b1 * a2) / np.maximum(speed ** 3, 1e-9),
-                   yaw=wrap_0_2pi(psin + np.arctan2(b1, a1)), t=kinematic_time(so, f["v"], self.v_min))
+                   yaw=wrap_0_2pi(psi_new + np.arctan2(b1, a1)), t=kinematic_time(so, f["v"], self.v_min))
         self.prev, self.prev_t, self.last_reset = out, t, ""
         return out
 
@@ -375,14 +375,14 @@ def selftest():
     near = (c1["s"] > 4.0) & (c1["s"] < 8.0)
     i0, _, _ = project_polyline(c0["x"], c0["y"], 0.0, 0.0)
     dist = np.array([project_polyline(c0["x"], c0["y"], px, py)[2] for px, py in zip(c1["x"][near], c1["y"][near])])
-    kprev = np.interp(c1["s"][near] - c1["s"][near][0], c0["s"] - c0["s"][0], c0["kappa"])
+    k_prev = np.interp(c1["s"][near] - c1["s"][near][0], c0["s"] - c0["s"][0], c0["kappa"])
     sp0 = c0["s"][np.argmin(np.hypot(c0["x"] - c1["x"][near][0], c0["y"] - c1["y"][near][0]))]
-    kprev = np.interp(sp0 + c1["s"][near] - c1["s"][near][0], c0["s"], c0["kappa"])
+    k_prev = np.interp(sp0 + c1["s"][near] - c1["s"][near][0], c0["s"], c0["kappa"])
     # (the distance to the previous polyline includes its chord sag, kappa * 0.2^2 / 8 = 0.25 mm)
     check("stitch: circle R=20, 5 cm replanned", st.last_reset == "" and dist.max() < 3e-4
-          and np.abs(c1["kappa"][near] - kprev).max() < 2e-4 and invariants(c1),
+          and np.abs(c1["kappa"][near] - k_prev).max() < 2e-4 and invariants(c1),
           f"distance to the previous output near the car {1e3 * dist.max():.4f} mm, "
-          f"curvature difference {np.abs(c1['kappa'][near] - kprev).max():.1e} 1/m")
+          f"curvature difference {np.abs(c1['kappa'][near] - k_prev).max():.1e} 1/m")
 
     st = Stitcher()
     steps_raw, steps_out = [], []
