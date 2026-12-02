@@ -1230,7 +1230,7 @@ Visualization Manager:
         - Class: rviz_common/Group
           Displays:
             - Class: rviz_default_plugins/Image
-              Enabled: true
+              Enabled: false
               Max Value: 1
               Median window: 5
               Min Value: 0
@@ -1256,6 +1256,314 @@ Visualization Manager:
               Value: true
           Enabled: true
           Name: TrafficLight
+        - Class: rviz_default_plugins/Camera
+          Enabled: true
+          Far Plane Distance: 100
+          Image Rendering: background and overlay
+          Name: CameraObjects
+          Overlay Alpha: 0.5
+          Topic:
+            Depth: 5
+            Durability Policy: Volatile
+            History Policy: Keep Last
+            Reliability Policy: Best Effort
+            Value: /sensing/camera/camera6/image_rect_color
+          Value: true
+          Visibility:
+            Control:
+              Debug/AEB: false
+              Debug/MPC: false
+              Debug/PurePursuit: false
+              Predicted Trajectory: false
+              Resampled Reference Trajectory: false
+              Stop Reason: false
+              Value: false
+              VirtualWall:
+                Value: false
+                VirtualWall (AEB): false
+                VirtualWall (velocity control): false
+            Debug:
+              Control: false
+              Localization:
+                EKFPoseHistory: false
+                NDT pointclouds: false
+                NDTLoadedPCDMap: false
+                NDTPoseHistory: false
+                Value: false
+              Map: false
+              Perception:
+                CameraLidarFusion(purple): false
+                Prediction(light_blue): false
+                RadarFarObjects(white): false
+                TrackerDebug: false
+                Tracking(green): false
+                Value: false
+              Planning:
+                Debug:
+                  BehaviorPathPlanner:
+                    Arrow: false
+                    GoalPlanner: false
+                    LaneFollowing: false
+                    LeftLaneChange: false
+                    RightLaneChange: false
+                    SideShift: false
+                    StartPlanner: false
+                    StaticObstacleAvoidance: false
+                    Value: false
+                  MotionVelocityPlanner:
+                    DynamicObstacleStop: false
+                    ObstacleCruise: false
+                    ObstacleSlowDown: false
+                    ObstacleStop: false
+                    ObstacleVelocityLimiter: false
+                    OutOfLane: false
+                    RunOut: false
+                    Value: false
+                  Value: false
+                Info:
+                  BehaviorPathPlanner:
+                    Info (AvoidanceByLC): false
+                    Info (DynamicObstacleAvoidance): false
+                    Info (ExtLaneChangeLeft): false
+                    Info (ExtLaneChangeRight): false
+                    Info (GoalPlanner): false
+                    Info (LaneChangeLeft): false
+                    Info (LaneChangeRight): false
+                    Info (StartPlanner): false
+                    Info (StaticObstacleAvoidance): false
+                    Value: false
+                  BehaviorVelocityPlanner:
+                    Blind Spot: false
+                    Crosswalk: false
+                    DetectionArea: false
+                    DynamicObstacleAvoidance: false
+                    Intersection: false
+                    NoDrivableLane: false
+                    NoStoppingArea: false
+                    OcclusionSpot: false
+                    Roundabout: false
+                    SpeedBump: false
+                    StopLine: false
+                    TrafficLight: false
+                    Value: false
+                    VirtualTrafficLight: false
+                  MotionVelocityPlanner: false
+                  Objects Of Interest:
+                    AvoidanceByLCLeft: false
+                    AvoidanceByLCRight: false
+                    AvoidanceLeft: false
+                    AvoidanceRight: false
+                    BlindSpot: false
+                    Crosswalk: false
+                    DetectionArea: false
+                    GoalPlanner: false
+                    Intersection: false
+                    LaneChangeLeft: false
+                    LaneChangeRight: false
+                    NoStoppingArea: false
+                    ObstacleCruise: false
+                    Roundabout: false
+                    RunOut: false
+                    StartPlanner: false
+                    TrafficLight: false
+                    Value: false
+                  ObstacleAvoidance: false
+                  SurroundObstacleChecker:
+                    Footprint: false
+                    FootprintOffset: false
+                    FootprintRecoverOffset: false
+                    SurroundObstacleCheck: false
+                    Value: false
+                  Value: false
+                Value: false
+              Sensing:
+                ConcatenatePointCloud: false
+                PointcloudOnCamera: false
+                RadarRawObjects(white): false
+                Value: false
+              Value: false
+              Vehicle:
+                Debug: false
+                Info:
+                  AccelerationMeter: false
+                  Value: false
+                Value: false
+            Localization:
+              EKF:
+                PoseHistory: false
+                Value: false
+              NDT:
+                Aligned: false
+                Initial: false
+                MonteCarloInitialPose: false
+                PoseHistory: false
+                PoseWithCovAligned: false
+                PoseWithCovInitial: false
+                PoseWithExeTimeMs: false
+                PoseWithIterationNum: false
+                PoseWithNearestVoxelTransformationLikelihood: false
+                PoseWithTransformProbability: false
+                Value: false
+              Value: false
+            Map:
+              Lanelet2VectorMap: false
+              Minimap: false
+              PointCloudMap: false
+              Value: false
+            Perception:
+              ObjectRecognition:
+                Detection:
+                  BEV Fusion(cyan): false
+                  Centerpoint(red): false
+                  Irregular object(pink): false
+                  PTv3 Cluster(light_green): false
+                  PTv3 Object(magenta): false
+                  Stream PETR(yellow): false
+                  Value: false
+                Prediction:
+                  Maneuver: false
+                  PredictedObjects: true
+                  Value: true
+                Tracking:
+                  TrackedObjects: false
+                  Value: false
+                Value: true
+              OccupancyGrid:
+                Map: false
+                Value: false
+              Segmentation:
+                NoGroundPointCloud: false
+                SegmentedPointCloud: false
+                Value: false
+              TrafficLight:
+                MapBasedDetectionResult: false
+                RecognitionResultOnImage: false
+                Value: false
+              Value: true
+            Planning:
+              Diagnostic:
+                PlanningErrorMarker: false
+                PlanningValidator:
+                  DebugMarker: false
+                  Output: false
+                  PlanningFactor:
+                    PlanningFactor(IntersectionCollisionChecker): false
+                    PlanningFactor(RearCollisionChecker): false
+                    Value: false
+                  Value: false
+                  VirtualWall: false
+                Value: false
+              MissionPlanning:
+                GoalPose: false
+                MissionDetailsDisplay: false
+                RouteArea: false
+                Value: false
+              NeuralNetworkBasedPlanner:
+                DiffusionPlannerRouteMarker: false
+                PlanningFactor(DiffusionPlanner): false
+                PredictedObjects: false
+                Value: false
+              ScenarioPlanning:
+                Autoware plan, hot standby (cyan): false
+                LaneDriving:
+                  BehaviorPlanning:
+                    Bound: false
+                    Path:
+                      (old)PathChangeCandidate_LaneChange: false
+                      Path: false
+                      PathChangeCandidate_Avoidance: false
+                      PathChangeCandidate_AvoidanceByLC: false
+                      PathChangeCandidate_ExternalRequestLaneChangeLeft: false
+                      PathChangeCandidate_ExternalRequestLaneChangeRight: false
+                      PathChangeCandidate_GoalPlanner: false
+                      PathChangeCandidate_LaneChangeLeft: false
+                      PathChangeCandidate_LaneChangeRight: false
+                      PathChangeCandidate_StartPlanner: false
+                      PathReference_Avoidance: false
+                      PathReference_AvoidanceByLC: false
+                      PathReference_GoalPlanner: false
+                      PathReference_LaneChangeLeft: false
+                      PathReference_LaneChangeRight: false
+                      PathReference_StartPlanner: false
+                      Value: false
+                    PlanningFactor:
+                      PlanningFactor(AvoidanceByLC): false
+                      PlanningFactor(BehaviorPathPlanner): false
+                      PlanningFactor(BidirectionalTraffic): false
+                      PlanningFactor(BlindSpot): false
+                      PlanningFactor(Crosswalk): false
+                      PlanningFactor(DetectionArea): false
+                      PlanningFactor(DynamicObstacleAvoidance): false
+                      PlanningFactor(ExtLaneChangeLeft): false
+                      PlanningFactor(ExtLaneChangeRight): false
+                      PlanningFactor(GoalPlanner): false
+                      PlanningFactor(Intersection): false
+                      PlanningFactor(IntersectionOcclusion): false
+                      PlanningFactor(LaneChangeLeft): false
+                      PlanningFactor(LaneChangeRight): false
+                      PlanningFactor(MergeFromPrivateArea): false
+                      PlanningFactor(NoDrivableLane): false
+                      PlanningFactor(NoStoppingArea): false
+                      PlanningFactor(OcclusionSpot): false
+                      PlanningFactor(SideShift): false
+                      PlanningFactor(SpeedBump): false
+                      PlanningFactor(StartPlanner): false
+                      PlanningFactor(StaticObstacleAvoidance): false
+                      PlanningFactor(StopLine): false
+                      PlanningFactor(TrafficLight): false
+                      PlanningFactor(VirtualTrafficLight): false
+                      PlanningFactor(Walkway): false
+                      Value: false
+                    Value: false
+                  MotionPlanning:
+                    PlanningFactor:
+                      PlanningFactor(DynamicObstacleStop): false
+                      PlanningFactor(ObstacleCruise): false
+                      PlanningFactor(ObstacleSlowDown): false
+                      PlanningFactor(ObstacleStop): false
+                      PlanningFactor(OutOfLane): false
+                      PlanningFactor(RoadUserStop): false
+                      PlanningFactor(RunOut): false
+                      PlanningFactor(SurroundObstacle): false
+                      Value: false
+                    Trajectory: false
+                    Value: false
+                    VirtualWall:
+                      Value: false
+                      VirtualWall (BoundaryDeparturePrevention): false
+                      VirtualWall (MotionVelocitySmoother): false
+                      VirtualWall (ObstacleVelocityLimiter): false
+                  Value: false
+                MRM trajectory (orange, sent to the MABX): false
+                ModifiedGoal: false
+                Parking:
+                  Costmap: false
+                  PartialPoseArray: false
+                  PoseArray: false
+                  Value: false
+                Value: false
+              Value: false
+            Sensing:
+              GNSS:
+                PoseWithCovariance: false
+                Value: false
+              LiDAR:
+                ConcatenatePointCloud: false
+                MeasurementRange: false
+                Value: false
+              Value: false
+            System:
+              Error Diag Graph: false
+              Grid: false
+              TF: false
+              Value: false
+              Vehicle:
+                PolarGridDisplay: false
+                SignalDisplay: false
+                Value: false
+                VehicleModel: false
+            Value: true
+          Zoom Factor: 1
         - Class: rviz_common/Group
           Displays:
             - Alpha: 0.5
@@ -4344,6 +4652,8 @@ Visualization Manager:
 Window Geometry:
   AutowareStatePanel:
     collapsed: false
+  CameraObjects:
+    collapsed: false
   Displays:
     collapsed: false
   Height: 1000
@@ -4351,7 +4661,7 @@ Window Geometry:
   Hide Right Dock: false
   Image:
     collapsed: false
-  QMainWindow State: 000000ff00000000fd0000000400000000000001ee000005bafc020000000efb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005500fffffffb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb00000024004100750074006f00770061007200650053007400610074006500500061006e0065006c01000000420000041a0000006700fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb0000000c00430061006d0065007200610100000682000000eb0000000000000000fb0000000a0049006d0061006700650100000505000002680000000000000000fb0000002c0049006e0069007400690061006c0050006f007300650042007500740074006f006e00500061006e0065006c000000068f000000de0000000000000000fb0000002c0049006e0069007400690061006c0050006f007300650042007500740074006f006e00500061006e0065006c000000068f000000de0000000000000000fb00000030005200650063006f0067006e006900740069006f006e0052006500730075006c0074004f006e0049006d006100670065010000046b000001910000003100fffffffb0000002a004100750074006f0077006100720065004400610074006500540069006d006500500061006e0065006c0000000332000000720000004900fffffffb000000240050006f0069006e00740063006c006f00750064004f006e00430061006d006500720061000000039d000000560000003100ffffff00000001000001ab000005bafc0200000004fb000000100044006900730070006c0061007900730100000042000001f9000000da00fffffffc0000024a000003b2000000d10100001dfa000000000100000002fb0000000a0056006900650077007301000005d5000001ab0000019b00fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000000ffffffff0000009600fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000e7a0000005afc0100000001fb0000000a00560069006500770073030000004e00000080000002e1000001970000000300000e7a0000005afc0100000002fb0000000800540069006d0065010000000000000e7a0000000000000000fb0000000800540069006d0065010000000000000450000000000000000000000746000005ba00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd0000000400000000000002a8000005bafc020000000ffb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005500fffffffb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb00000024004100750074006f00770061007200650053007400610074006500500061006e0065006c0100000042000003700000006700fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb0000000c00430061006d0065007200610100000682000000eb0000000000000000fb0000000a0049006d0061006700650100000505000002680000000000000000fb0000002c0049006e0069007400690061006c0050006f007300650042007500740074006f006e00500061006e0065006c000000068f000000de0000000000000000fb0000002c0049006e0069007400690061006c0050006f007300650042007500740074006f006e00500061006e0065006c000000068f000000de0000000000000000fb00000030005200650063006f0067006e006900740069006f006e0052006500730075006c0074004f006e0049006d006100670065000000046b000001910000003100fffffffb0000001a00430061006d006500720061004f0062006a0065006300740073010000046b000002300000000000000000fb0000002a004100750074006f0077006100720065004400610074006500540069006d006500500061006e0065006c0000000332000000720000004900fffffffb000000240050006f0069006e00740063006c006f00750064004f006e00430061006d006500720061000000039d000000560000003100ffffff00000001000001ab000005bafc0200000004fb000000100044006900730070006c0061007900730100000042000001f9000000da00fffffffc0000024a000003b2000000d10100001dfa000000000100000002fb0000000a0056006900650077007301000005d5000001ab0000019b00fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000000ffffffff0000009600fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000e7a0000005afc0100000001fb0000000a00560069006500770073030000004e00000080000002e1000001970000000300000e7a0000005afc0100000002fb0000000800540069006d0065010000000000000e7a0000000000000000fb0000000800540069006d006501000000000000045000000000000000000000068c000005ba00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   RecognitionResultOnImage:
     collapsed: false
   Selection:
