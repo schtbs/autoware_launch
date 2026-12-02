@@ -8,6 +8,8 @@
   <arg name="vehicle_model" default="sample_vehicle"/>
   <arg name="sensor_model" default="sample_sensor_kit"/>
   <arg name="rviz" default="true"/>
+  <arg name="trigger_max_offset_m" default="1.0" description="trigger gate: largest lateral offset of the car to Autoware's plan for the trigger to take effect"/>
+  <arg name="trigger_max_heading_deg" default="10.0" description="trigger gate: largest heading difference of the car to Autoware's plan"/>
   <arg name="rviz_fullscreen" default="true"/>
   <!-- Autoware's RViz config plus /mrm/trajectory (orange), Autoware's hot-standby plan translucent cyan -->
   <arg name="rviz_config" default="$(find-pkg-share autoware_launch)/rviz/mrm.rviz"/>
@@ -28,6 +30,12 @@
   </node>
 
   <!-- RViz's "Set Emergency" button -> /mrm/trigger -->
+  <!-- trigger gate: /mrm/trigger (request) takes effect as /mrm/triggered once the MRM has a route and a valid trajectory
+       and the car is within these offsets of Autoware's plan (goal frozen, switch command to the MicroAutoBox) -->
+  <node pkg="mrm_trigger_udp" exec="trigger_gate" name="mrm_trigger_gate" output="screen">
+    <param name="max_offset_m" value="$(var trigger_max_offset_m)"/>
+    <param name="max_heading_deg" value="$(var trigger_max_heading_deg)"/>
+  </node>
   <node pkg="mrm_trigger_udp" exec="trigger_button" name="mrm_trigger_button" output="screen"/>
 
   <!-- Optional bench test of the MicroAutoBox: send /mrm/trajectory (44444), the trajectory status (44445) and the

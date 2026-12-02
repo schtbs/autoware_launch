@@ -19,6 +19,8 @@
   <arg name="autobox_ip" default="10.0.10.20" description="MicroAutoBox IP for trajectory, status and trigger (127.0.0.1 = dry run)"/>
   <arg name="trigger_port" default="44455" description="UDP port of the MRM trigger at the MicroAutoBox"/>
   <arg name="rviz_config" default="$(find-pkg-share autoware_launch)/rviz/mrm.rviz" description="Autoware's RViz config plus /mrm/trajectory (orange, Autoware plan translucent cyan)"/>
+  <arg name="trigger_max_offset_m" default="1.0" description="trigger gate: largest lateral offset of the car to Autoware's plan for the trigger to take effect"/>
+  <arg name="trigger_max_heading_deg" default="10.0" description="trigger gate: largest heading difference of the car to Autoware's plan"/>
   <arg name="nominal_domain" default="0" description="ROS_DOMAIN_ID of the nominal AD system"/>
 
   <let name="mrm_domain" value="$(env ROS_DOMAIN_ID 0)"/>
@@ -37,7 +39,13 @@
       <arg name="vehicle_model" value="$(var vehicle_model)"/>
     </include>
 
-    <!-- RViz's "Set Emergency" button -> /mrm/trigger; /mrm/trigger -> UDP to the MicroAutoBox -->
+    <!-- RViz's "Set Emergency" button -> /mrm/trigger (request); /mrm/triggered (after the gate) -> UDP to the MicroAutoBox -->
+    <!-- trigger gate: /mrm/trigger (request) takes effect as /mrm/triggered once the MRM has a route and a valid trajectory
+         and the car is within these offsets of Autoware's plan (goal frozen, switch command to the MicroAutoBox) -->
+    <node pkg="mrm_trigger_udp" exec="trigger_gate" name="mrm_trigger_gate" output="screen">
+      <param name="max_offset_m" value="$(var trigger_max_offset_m)"/>
+      <param name="max_heading_deg" value="$(var trigger_max_heading_deg)"/>
+    </node>
     <node pkg="mrm_trigger_udp" exec="trigger_button" name="mrm_trigger_button" output="screen"/>
     <node pkg="mrm_trigger_udp" exec="trigger_udp_sender" name="mrm_trigger_udp_sender" output="screen">
       <param name="autobox_ip" value="$(var autobox_ip)"/>
