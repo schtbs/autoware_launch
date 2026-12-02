@@ -10,7 +10,7 @@
   <arg name="rviz" default="true"/>
   <arg name="trigger_max_offset_m" default="1.0" description="trigger gate: largest lateral offset of the car to Autoware's plan for the trigger to take effect"/>
   <arg name="trigger_max_heading_deg" default="10.0" description="trigger gate: largest heading difference of the car to Autoware's plan"/>
-  <arg name="rviz_fullscreen" default="true"/>
+  <arg name="rviz_fullscreen" default="false"/>
   <!-- Autoware's RViz config plus /mrm/trajectory (orange), Autoware's hot-standby plan translucent cyan -->
   <arg name="rviz_config" default="$(find-pkg-share autoware_launch)/rviz/mrm.rviz"/>
   <arg name="cruise_speed" default="8.0" description="fake nominal cruise speed [m/s]"/>
