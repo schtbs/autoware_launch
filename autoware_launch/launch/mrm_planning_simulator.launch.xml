@@ -8,7 +8,7 @@
   <arg name="vehicle_model" default="sample_vehicle"/>
   <arg name="sensor_model" default="sample_sensor_kit"/>
   <arg name="rviz" default="true"/>
-  <arg name="rviz_fullscreen" default="true"/>
+  <arg name="rviz_fullscreen" default="false"/>
   <!-- Autoware's RViz config plus /mrm/trajectory (orange), Autoware's hot-standby plan translucent cyan -->
   <arg name="rviz_config" default="$(find-pkg-share autoware_launch)/rviz/mrm.rviz"/>
   <arg name="cruise_speed" default="8.0" description="fake nominal cruise speed [m/s]"/>
