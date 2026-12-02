@@ -22,19 +22,6 @@
     <!-- the UDP window reaches at most 24 m ahead (24 points, <= 1 m apart); Autoware's trajectory starts a few m
          behind the car. 60 m leaves room for both up to 50 km/h -->
     <param name="max_output_length_m" value="60.0"/>
-    <!-- temporal consistency: near the car the previous path is kept, a new plan enters ahead of it with a quintic
-         blend (Autoware's replanning jitter otherwise reaches the MABX as steering steps; closed-loop study with the
-         6 DoF model and the MABX tracking controller, ad-hil tools/smooth). Standard stack only for now: for the MRM
-         stream MRM-001/002 have to be re-verified first. -->
-    <param name="stitch_enable" value="false"/>
-    <param name="odometry_topic" value="/localization/kinematic_state"/>
-    <param name="stitch_keep_time_s" value="0.5"/>
-    <param name="stitch_keep_min_m" value="2.0"/>
-    <param name="stitch_blend_time_s" value="4.0"/>
-    <param name="stitch_blend_min_m" value="16.0"/>
-    <param name="stitch_reset_offset_m" value="1.5"/>
-    <param name="stitch_reset_heading_deg" value="30.0"/>
-    <param name="stitch_reset_gap_s" value="1.0"/>
   </node>
 
   <!-- smoothed trajectory -> 31-point UDP packet (format version 3) for the Autobox (44444),
