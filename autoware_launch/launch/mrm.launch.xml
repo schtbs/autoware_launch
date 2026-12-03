@@ -10,6 +10,7 @@
        - MRM core (mrm_launch/mrm_core.launch.xml): route along the current lane, stop trajectory /mrm/trajectory,
        - the vehicle interface sends /mrm/trajectory to the MicroAutoBox instead of /planning/trajectory,
        - the behavior modules (avoidance, lane change) run without approval (nobody approves in standby),
+       - localization: the ANavS pose is the output unchanged (localization_filter:=anavs, no EKF; ekf as rollback),
        - MRM trigger: RViz's "Set Emergency" button or `ros2 topic pub /mrm/trigger ...` -> /mrm/trigger,
          latched and sent to the MicroAutoBox over UDP (mrm_trigger_udp, 10.0.10.20:44455, 50 Hz),
        - refuses to start in the nominal system's ROS domain (its /planning, /control, ... topics would collide). -->
@@ -22,6 +23,7 @@
   <arg name="trigger_max_offset_m" default="1.0" description="trigger gate: largest lateral offset of the car to Autoware's plan for the trigger to take effect"/>
   <arg name="trigger_max_heading_deg" default="10.0" description="trigger gate: largest heading difference of the car to Autoware's plan"/>
   <arg name="nominal_domain" default="0" description="ROS_DOMAIN_ID of the nominal AD system"/>
+  <arg name="localization_filter" default="anavs" description="anavs: ANavS pose passed through unchanged as the localization output (mrm_anavs_localizer); ekf: autoware_ekf_localizer (rollback)"/>
 
   <let name="mrm_domain" value="$(env ROS_DOMAIN_ID 0)"/>
   <let name="in_nominal_domain" value="$(eval '&quot;$(var mrm_domain)&quot; == &quot;$(var nominal_domain)&quot;')"/>

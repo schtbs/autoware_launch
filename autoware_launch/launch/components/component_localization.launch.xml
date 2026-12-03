@@ -4,6 +4,7 @@
   <arg name="localization_config_pkg" default="autoware_localization_config" description="package that ships the localization config/ tree; overriding it relocates every parameter file"/>
   <arg name="pose_source" default="ndt" description="A string consisting of ndt, yabloc, eagleye, artag and lidar-marker joined by underscores no matter the order. e.g. ndt_yabloc"/>
   <arg name="twist_source" default="gyro_odom" description="select twist_estimator. gyro_odom, eagleye"/>
+  <arg name="localization_filter" default="ekf" description="pose/twist fusion: ekf (autoware_ekf_localizer) or anavs (mrm_anavs_localizer: the ANavS pose unchanged, same topics)"/>
   <arg name="system_run_mode" default="online" description="run mode in system"/>
   <arg name="gnss_enabled" default="true" description="gnss availability for initial position estimation"/>
   <arg name="use_autoware_pose_covariance_modifier" default="false"/>
@@ -174,7 +175,9 @@
     <!-- pose_twist_fusion_filter module -->
     <group>
       <push-ros-namespace namespace="pose_twist_fusion_filter"/>
-      <include file="$(find-pkg-share autoware_localization_launch)/launch/pose_twist_fusion_filter/pose_twist_fusion_filter.launch.xml"/>
+      <include file="$(find-pkg-share autoware_localization_launch)/launch/pose_twist_fusion_filter/pose_twist_fusion_filter.launch.xml">
+        <arg name="localization_filter" value="$(var localization_filter)"/>
+      </include>
     </group>
 
     <!-- localization_error_monitor module -->

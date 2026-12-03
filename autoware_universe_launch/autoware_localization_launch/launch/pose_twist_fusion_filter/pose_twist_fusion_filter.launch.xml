@@ -6,7 +6,8 @@
   <arg name="stop_filter_param_path" default="$(var localization_config_dir)/stop_filter.param.yaml"/>
   <arg name="twist2accel_param_path" default="$(var localization_config_dir)/twist2accel.param.yaml"/>
   <arg name="pose_instability_detector_param_path" default="$(var localization_config_dir)/pose_instability_detector.param.yaml"/>
-  <group>
+  <arg name="localization_filter" default="ekf" description="ekf: autoware_ekf_localizer; anavs: mrm_anavs_localizer (ANavS pose passed through unchanged, same topics)"/>
+  <group if="$(eval &quot;'$(var localization_filter)'=='ekf'&quot;)">
     <include file="$(find-pkg-share autoware_ekf_localizer)/launch/ekf_localizer.launch.xml">
       <arg name="input_initial_pose_name" value="/initialpose3d"/>
       <arg name="input_pose_with_cov_name" value="/localization/pose_estimator/pose_with_covariance"/>
@@ -19,6 +20,21 @@
       <arg name="output_twist_name" value="twist"/>
       <arg name="output_twist_with_covariance_name" value="twist_with_covariance"/>
       <arg name="param_file" value="$(var ekf_localizer_param_path)"/>
+    </include>
+  </group>
+
+  <group if="$(eval &quot;'$(var localization_filter)'=='anavs'&quot;)">
+    <include file="$(find-pkg-share mrm_anavs_localizer)/launch/anavs_localizer.launch.xml">
+      <arg name="input_initial_pose_name" value="/initialpose3d"/>
+      <arg name="input_pose_with_cov_name" value="/localization/pose_estimator/pose_with_covariance"/>
+      <arg name="input_twist_with_cov_name" value="/localization/twist_estimator/twist_with_covariance"/>
+      <arg name="output_odom_name" value="kinematic_state"/>
+      <arg name="output_pose_name" value="pose"/>
+      <arg name="output_pose_with_covariance_name" value="/localization/pose_with_covariance"/>
+      <arg name="output_biased_pose_name" value="biased_pose"/>
+      <arg name="output_biased_pose_with_covariance_name" value="biased_pose_with_covariance"/>
+      <arg name="output_twist_name" value="twist"/>
+      <arg name="output_twist_with_covariance_name" value="twist_with_covariance"/>
     </include>
   </group>
 
