@@ -1,11 +1,15 @@
 base_link:
+  # Camera group (= camera_f optical frame) relative to base_link. Camera-lidar calibration 2026-12-03 (log/calib_fit.py,
+  # people silhouettes + T-pose arms at 5-17 m, 3 car headings): z = 1.610 from the camera rig's calib.json (the former
+  # 1.960 had the tire radius added; base_link is at ground level, as the lidar's ground shows), yaw +0.70 deg and
+  # pitch -0.27 deg vs. the rig's values. Residual on camera_f: median horizontal -0.5 px, arms 3.2 px rms.
   sensor_kit_base_link:
     x: 1.933049806
     y: -0.021383737
-    z: 1.959980402
-    roll: -1.577127
-    pitch: -0.001704
-    yaw: -1.590861
+    z: 1.610000
+    roll: -1.577059
+    pitch: -0.006429
+    yaw: -1.578632
 
   ouster_top:
     x: 1.92096
