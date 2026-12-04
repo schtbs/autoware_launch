@@ -24,7 +24,7 @@
     curvature_calculation_distance: 2.0         # distance of points while curvature is calculating for the steer rate and lateral acceleration limit [m]
     # lateral acceleration limit parameters
     enable_lateral_acc_limit: true     # To toggle the lateral acc filter on and off. You can switch it dynamically at runtime.
-    lateral_acceleration_limits: [1.0, 1.0, 1.0, 1.0] # {OVERRIDE} max lateral acceleration at varying velocity limits [m/ss]
+    lateral_acceleration_limits: [2.0, 2.0, 2.0, 2.0] # {OVERRIDE: was 1.0, campus car tests 2026-12-03/04} max lateral acceleration at varying velocity limits [m/ss]
     min_curve_velocity: 2.0            # min velocity at lateral acceleration limit and steering angle rate limit [m/s]
     decel_distance_before_curve: 3.5   # slow speed distance before a curve for lateral acceleration limit
     decel_distance_after_curve: 2.0    # slow speed distance after a curve for lateral acceleration limit
