@@ -36,7 +36,8 @@
        Ioniq 5 drove with. Upstream dropped it in the perception refactor (#1942); this fork keeps it switchable. -->
   <arg name="use_obstacle_segmentation_time_series_filter" default="true" description="filter the obstacle pointcloud with the occupancy grid map"/>
   <arg name="use_pointcloud_map" default="true" description="use pointcloud map in detection"/>
-  <arg name="use_low_height_cropbox" default="false" description="use low height crop filter in clustering"/>
+  <!-- true: the euclidean clustering (UNKNOWN objects) only sees points below max_z of voxel_grid_based_euclidean_cluster.param.yaml (1.7 m), so tree canopies over the road on campus do not become obstacles; CenterPoint, occupancy grid and obstacle pointcloud keep the full cloud -->
+  <arg name="use_low_height_cropbox" default="true" description="use low height crop filter in clustering"/>
   <arg name="use_object_filter" default="true" description="launch object filter to filter-out detected object"/>
   <arg name="use_object_validator" default="false" description="use obstacle_pointcloud based object validator"/>
   <arg name="use_vector_map" default="true" description="use vector map in prediction"/>

@@ -15,7 +15,7 @@
     min_x: -200.0
     max_y: 200.0
     min_y: -200.0
-    max_z: 4.0
+    max_z: 1.7                 # was 4.0: car height (1.605 m) + 0.1 m, base_link; clustering input only (use_low_height_cropbox)
     min_z: -10.0
     negative: false
     processing_time_threshold_sec: 0.01
