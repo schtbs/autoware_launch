@@ -15,6 +15,11 @@
   <!-- Cameras fused in camera_lidar_fusion: fusion_number_of_cameras cameras starting at fusion_first_camera_id are
        passed as fusion cameras 0..n-1 (the Ioniq 5 sensor kit runs YOLOX on camera6 only) -->
   <arg name="fusion_number_of_cameras" default="1"/>
+  <!-- camera_lidar_fusion: CenterPoint objects at or below the passthrough probability of
+       roi_detected_object_fusion.param.yaml need a matching YOLOX ROI in the fused camera(s), else they are dropped.
+       Removes CenterPoint CAR/PEDESTRIAN on roadside grass (car drives 2026-12-04). Objects outside the fused
+       cameras' view are dropped too when their score is at or below that probability. -->
+  <arg name="use_centerpoint_camera_validation" default="false" description="camera_lidar_fusion only: validate CenterPoint objects with the camera ROIs"/>
   <arg name="fusion_first_camera_id" default="6"/>
 
   <!-- ML model parameters -->
@@ -204,6 +209,7 @@
           <arg name="use_low_height_cropbox" value="$(var use_low_height_cropbox)"/>
           <arg name="data_path" value="$(var data_path)"/>
           <arg name="number_of_cameras" value="$(var fusion_number_of_cameras)"/>
+          <arg name="use_roi_detected_object_validator" value="$(var use_centerpoint_camera_validation)"/>
           <arg name="input/camera0/image" value="/sensing/camera/camera$(eval &quot;$(var fusion_first_camera_id) + 0&quot;)/image_rect_color"/>
           <arg name="input/camera0/info" value="/sensing/camera/camera$(eval &quot;$(var fusion_first_camera_id) + 0&quot;)/camera_info"/>
           <arg name="input/camera0/rois" value="/perception/object_recognition/detection/rois$(eval &quot;$(var fusion_first_camera_id) + 0&quot;)"/>
