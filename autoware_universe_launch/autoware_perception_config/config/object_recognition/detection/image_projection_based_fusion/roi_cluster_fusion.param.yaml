@@ -15,7 +15,7 @@
   ros__parameters:
     fusion_distance: 100.0
     strict_iou_fusion_distance: 100.0
-    strict_iou_match_mode: "iou"
+    strict_iou_match_mode: "iou_x" # {OVERRIDE: clustering input cut at 1.7 m, horizontal IoU keeps labels of tall vehicles}
     rough_iou_match_mode: "iou_x"
     use_cluster_semantic_type: false
     only_allow_inside_cluster: true
