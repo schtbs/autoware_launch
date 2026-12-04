@@ -41,7 +41,7 @@ launch:
       default: "true"
   - arg:
       name: launch_bidirectional_traffic_module
-      default: "true"
+      default: "false" # was true: keeps left (Japanese rule, no keep-right option) on lanelet pairs that share both bounds; on campus_ost it pulled the car to the inside of the U-turn at lanelet -1903900
   - arg:
       name: launch_direction_change_module
       default: "false"
