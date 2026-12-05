@@ -79,8 +79,12 @@
   <let name="segmentation_based_filtered/input/pointcloud" value="$(var input/pointcloud_map/pointcloud)"/>
   <let name="segmentation_based_filtered/output/pointcloud" value="$(var ns)/segmentation_based_filtered/pointcloud"/>
 
-  <let name="euclidean_cluster/input/pointcloud" value="$(var segmentation_based_filtered/output/pointcloud)" if="$(var use_image_segmentation_based_filter)"/>
-  <let name="euclidean_cluster/input/pointcloud" value="$(var input/pointcloud_map/pointcloud)" unless="$(var use_image_segmentation_based_filter)"/>
+  <arg name="use_no_obstacle_area_filter" default="false" description="remove points in no_obstacle_segmentation_area polygons of the vector map before clustering"/>
+  <let name="no_obstacle_area_filter/input/pointcloud" value="$(var segmentation_based_filtered/output/pointcloud)" if="$(var use_image_segmentation_based_filter)"/>
+  <let name="no_obstacle_area_filter/input/pointcloud" value="$(var input/pointcloud_map/pointcloud)" unless="$(var use_image_segmentation_based_filter)"/>
+  <let name="no_obstacle_area_filter/output/pointcloud" value="$(var ns)/no_obstacle_area_filtered/pointcloud"/>
+  <let name="euclidean_cluster/input/pointcloud" value="$(var no_obstacle_area_filter/output/pointcloud)" if="$(var use_no_obstacle_area_filter)"/>
+  <let name="euclidean_cluster/input/pointcloud" value="$(var no_obstacle_area_filter/input/pointcloud)" unless="$(var use_no_obstacle_area_filter)"/>
   <let name="euclidean_cluster/output/clusters" value="$(var ns)/clustering/clusters"/>
 
   <let name="roi_cluster_fusion/input/clusters" value="$(var euclidean_cluster/output/clusters)"/>
@@ -166,6 +170,15 @@
       <arg name="image_topic_name" value="$(var image_topic_name)"/>
       <arg name="fusion_camera_ids" value="$(var segmentation_pointcloud_fusion_camera_ids)"/>
       <arg name="sync_param_path" value="$(var sync_param_path)"/>
+    </include>
+  </group>
+
+  <!-- Remove points inside no_obstacle_segmentation_area polygons (e.g. plants beside the road) from the clustering input.
+       A map without such a polygon passes through. Output has x, y, z only while the map has a polygon. -->
+  <group if="$(var use_no_obstacle_area_filter)">
+    <include file="$(find-pkg-share autoware_pointcloud_preprocessor)/launch/vector_map_inside_area_filter_node.launch.xml">
+      <arg name="input_pointcloud" value="$(var no_obstacle_area_filter/input/pointcloud)"/>
+      <arg name="output_pointcloud" value="$(var no_obstacle_area_filter/output/pointcloud)"/>
     </include>
   </group>
 

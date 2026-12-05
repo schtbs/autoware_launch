@@ -59,9 +59,9 @@
     tracker_profiles:
       general_vehicle_tracker:
         bounding_box:
-          unknown:  {max_dist: 4.0, max_area: 60.0,  min_area: 3.6,  min_iou: 0.0001}
-          car:      {max_dist: 5.0, max_area: 12.10, min_area: 3.6,  min_iou: 0.0001}
-          truck:    {max_dist: 5.0, max_area: 36.00, min_area: 6.0,  min_iou: 0.10}
+          unknown:  {max_dist: 2.5, max_area: 60.0,  min_area: 3.6,  min_iou: 0.0001} # {OVERRIDE: max_dist was 4.0, static parked and long vehicles jumped between neighbouring detections (car drive 2026-12-04, docs/perception-2026-12-04.md)}
+          car:      {max_dist: 2.5, max_area: 12.10, min_area: 3.6,  min_iou: 0.0001} # {OVERRIDE: max_dist was 5.0, static parked and long vehicles jumped between neighbouring detections (car drive 2026-12-04, docs/perception-2026-12-04.md)}
+          truck:    {max_dist: 3.0, max_area: 36.00, min_area: 6.0,  min_iou: 0.10} # {OVERRIDE: max_dist was 5.0, static parked and long vehicles jumped between neighbouring detections (car drive 2026-12-04, docs/perception-2026-12-04.md)}
           bus:      {max_dist: 5.0, max_area: 60.00, min_area: 10.0, min_iou: 0.10}
           trailer:  {max_dist: 5.0, max_area: 60.00, min_area: 10.0, min_iou: 0.10}
         polygon:

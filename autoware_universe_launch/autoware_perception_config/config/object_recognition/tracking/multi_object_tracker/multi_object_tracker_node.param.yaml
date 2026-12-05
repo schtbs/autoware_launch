@@ -27,7 +27,7 @@
     # "none" | "publish_delay" (detection + update->publish delay) | "odometry" (up to latest odometry) | "full" (to now)
     delay_compensation: full # {OVERRIDE}
 
-    consider_odometry_uncertainty: false
+    consider_odometry_uncertainty: true # {OVERRIDE: fewer false speeds of parked cars while the ego turns, car drive 2026-12-04, docs/perception-2026-12-04.md}
 
     # Per-tracker-type configuration
     tracker_configs:

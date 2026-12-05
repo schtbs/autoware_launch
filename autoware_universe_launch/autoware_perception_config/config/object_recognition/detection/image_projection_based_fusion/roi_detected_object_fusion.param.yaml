@@ -14,7 +14,7 @@
 /**:
   ros__parameters:
     # UNKNOWN, CAR, TRUCK, BUS, TRAILER, MOTORBIKE, BICYCLE, PEDESTRIAN, ANIMAL, HAZARD
-    passthrough_lower_bound_probability_thresholds: [0.35, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.35, 0.35] # {OVERRIDE: CenterPoint vehicles/two-wheelers at or below 0.5 need a camera ROI (grass false positives, car drives 2026-12-04)}
+    passthrough_lower_bound_probability_thresholds: [0.35, 0.50, 0.35, 0.35, 0.35, 0.50, 0.50, 0.50, 0.35, 0.35] # {OVERRIDE: CenterPoint car/two-wheeler/pedestrian at or below 0.5 need a camera ROI (grass false positives, car drives 2026-12-04); truck/bus/trailer pass at 0.35 because requiring a camera ROI dropped 57 % of truck and 44 % of trailer boxes on the route drive of 2026-12-04}
     trust_distances: [50.0, 100.0, 100.0, 100.0, 100.0, 50.0, 50.0, 50.0, 50.0, 50.0]
     min_iou_threshold: 0.3 # {OVERRIDE: 0.5 rejected real pedestrians/cars in the offline YOLOX check of the 2026-12-04 drives (box size and sync), grass boxes had IoU <= 0.04}
     use_roi_probability: false
