@@ -41,6 +41,7 @@
   />
   <arg name="objects_validation_method" default="obstacle_pointcloud" description="options: `obstacle_pointcloud` or `occupancy_grid`"/>
   <arg name="use_low_height_cropbox" default="false"/>
+  <arg name="use_no_obstacle_area_filter" default="false" description="remove points in no_obstacle_segmentation_area map polygons before clustering"/>
   <arg name="use_low_intensity_cluster_filter" default="true"/>
   <arg name="use_image_segmentation_based_filter" default="false"/>
   <arg name="use_irregular_object_detector" default="true" description="enable pipeline for small unknown object detection"/>
@@ -203,6 +204,7 @@
         <arg name="lidar_detection_model_type" value="$(var lidar_detection_model_type)"/>
         <arg name="lidar_detection_model_name" value="$(var lidar_detection_model_name)"/>
         <arg name="use_low_height_cropbox" value="$(var use_low_height_cropbox)"/>
+        <arg name="use_no_obstacle_area_filter" value="$(var use_no_obstacle_area_filter)"/>
         <arg name="use_low_intensity_cluster_filter" value="$(var use_low_intensity_cluster_filter)"/>
         <arg name="use_image_segmentation_based_filter" value="$(var use_image_segmentation_based_filter)"/>
         <arg name="lidar_model_param_path" value="$(var lidar_model_param_path)"/>
